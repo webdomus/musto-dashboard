@@ -72,12 +72,13 @@ Vercel rileva il push e rideploya automaticamente in ~20 secondi.
 
 ---
 
-## 🔒 Proteggere la dashboard con password (opzionale)
+## 🔒 Password e dati live
 
-Se vuoi limitare l'accesso solo al cliente e al team, Vercel offre
-**Password Protection** nel piano Pro (€20/mese) oppure puoi usare
-una soluzione gratuita con Netlify o aggiungere un semplice
-login HTML/JS direttamente nell'index.html.
+Tutto il sito è protetto da `middleware.js` con le variabili d'ambiente `AUTH_USER` e `AUTH_PASS`.
+Senza queste variabili il sito risponde 503 e non mostra nulla.
+
+La pagina `live.html` legge Shopify e Search Console a ogni apertura.
+Variabili, permessi e verifica: [docs/dati-live.md](docs/dati-live.md).
 
 ---
 

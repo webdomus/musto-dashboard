@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Musto Calzature · Dati aggiornati · Web Domus</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0f0f;--card:#181818;--border:#2a2a2a;--gold:#c9a96e;--gold-light:#e0c898;--text:#e8e8e8;--muted:#a0a0a0;--spento:#5a5347;--green:#5fb891;--red:#e07a6e;--amber:#e8a020}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.6}
+a{color:var(--gold)}
+h1,h2,.valore{font-family:'Playfair Display',serif}
+header{background:linear-gradient(135deg,#0a0a0a,#1a1409);border-bottom:1px solid var(--gold);padding:32px 24px 26px}
+.dentro{max-width:992px;margin:0 auto}
+.testata{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-top:14px}
+h1{font-size:32px;line-height:1.2;color:#fff}
+h2{font-size:21px;font-weight:600;color:var(--gold);margin-bottom:4px}
+h3{font-size:14px;font-weight:600;margin-bottom:12px}
+main{max-width:1040px;margin:0 auto;padding:32px 24px 48px}
+section{margin-bottom:44px}
+.nota{color:var(--muted);font-size:13px}
+.descr{color:var(--muted);max-width:70ch;margin-bottom:18px}
+select{background:var(--card);color:var(--text);border:1px solid var(--gold);border-radius:6px;padding:9px 12px;font:inherit;max-width:100%}
+select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;margin-top:14px}
+.scheda{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 20px;min-width:0}
+.valore{font-size:30px;line-height:1.25;color:#fff;font-variant-numeric:lining-nums}
+.su{color:var(--green)}.giu{color:var(--red)}
+.avviso{border:1px solid var(--amber);border-radius:8px;padding:12px 16px;margin-bottom:16px}
+.scorri{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--muted);font-weight:500;white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:0}
+.n{text-align:right;white-space:nowrap}
+.lungo{overflow-wrap:anywhere;min-width:150px}
+.grafico svg{display:block;width:100%;height:auto}
+.largo svg{min-width:640px}
+.grafico text{fill:var(--muted);font:12px 'Inter',sans-serif}
+.grafico .forte{fill:var(--text)}
+dt{font-weight:600;margin-top:12px}dd{color:var(--muted)}
+summary{cursor:pointer;color:var(--gold)}
+footer{color:var(--muted);font-size:12px;border-top:1px solid var(--border);padding-top:18px}
+[aria-busy=true]{opacity:.45}
+</style>
+</head>
+<body>
+<header><div class="dentro">
+  <a href="/">← Tutti i report</a>
+  <div class="testata">
+    <div><h1>Musto Calzature, dati aggiornati</h1><p class="nota" id="aggiornato" role="status">Caricamento dei dati…</p></div>
+    <label>Settimana<br><select id="settimana" disabled><option>Caricamento…</option></select></label>
+  </div>
+</div></header>
+<main id="contenuto" aria-busy="true">
+  <section>
+    <h2>Le vendite online</h2>
+    <p class="descr">Ordini registrati da Shopify, da lunedì a domenica. Gli ordini in attesa di pagamento sono inclusi, quelli rimborsati o annullati no.</p>
+    <div id="vendite"></div>
+  </section>
+  <section>
+    <h2>La visibilità su Google</h2>
+    <p class="descr">Risultati di ricerca senza pubblicità, da Google Search Console. Google pubblica i dati definitivi con due o tre giorni di ritardo.</p>
+    <div id="google"></div>
+  </section>
+  <details>
+    <summary>Piccolo glossario</summary>
+    <dl>
+      <dt>Spesa media per ordine</dt><dd>Incasso diviso per il numero di ordini. Con pochi ordini basta un acquisto a spostarla molto.</dd>
+      <dt>Clic da Google</dt><dd>Quante volte qualcuno ha aperto il sito da un risultato di Google.</dd>
+      <dt>Visualizzazioni</dt><dd>Quante volte il sito è comparso nei risultati di Google, anche senza clic.</dd>
+      <dt>Tasso di clic</dt><dd>Su 100 visualizzazioni, quante diventano un clic.</dd>
+      <dt>Posizione media</dt><dd>Il posto occupato in media nei risultati: 1 è il primo, quindi più è basso meglio è.</dd>
+    </dl>
+  </details>
+  <footer style="margin-top:32px">Web Domus · Fonti: Shopify, Google Search Console</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id)
+const nf = (d) => new Intl.NumberFormat('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })
+const intero = (v) => nf(0).format(v), dec = (v) => nf(1).format(v)
+const euro = (v) => '€ ' + nf(2).format(v), euro0 = (v) => '€ ' + nf(0).format(v)
+const data = (g, o) => new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', ...o }).format(new Date(g + 'T00:00:00Z'))
+const breve = (g) => data(g, { day: 'numeric', month: 'short' })
+const conGiorno = (g) => data(g, { weekday: 'short', day: 'numeric' })
+const piu = (g, n) => { const d = new Date(g + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
+const STATI = { PAID: 'Pagato', PENDING: 'In attesa di pagamento', PARTIALLY_PAID: 'Pagato in parte', PARTIALLY_REFUNDED: 'Rimborsato in parte', REFUNDED: 'Rimborsato', VOIDED: 'Annullato', AUTHORIZED: 'Autorizzato', EXPIRED: 'Scaduto' }
+
+// I valori entrano sempre come testo, mai come HTML.
+function el(tag, attr = {}, ...figli) {
+  const e = document.createElement(tag)
+  for (const [k, v] of Object.entries(attr)) e.setAttribute(k, v)
+  e.append(...figli.filter((f) => f != null))
+  return e
+}
+function svg(tag, attr = {}, testo) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag)
+  for (const [k, v] of Object.entries(attr)) e.setAttribute(k, v)
+  if (testo != null) e.textContent = testo
+  return e
+}
+const avviso = (t) => el('p', { class: 'avviso' }, t)
+
+function scheda(nome, valore, formato, sotto, classe = '') {
+  return el('div', { class: 'scheda' }, el('div', { class: 'nota' }, nome),
+    el('div', { class: 'valore' }, valore == null ? 'n.d.' : formato(valore)),
+    el('div', { class: 'nota ' + classe }, sotto))
+}
+function schedaVar(nome, valore, formato, v, senza) {
+  if (v == null) return scheda(nome, valore, formato, senza)
+  const segno = v > 0 ? '+' : v < 0 ? '−' : ''
+  return scheda(nome, valore, formato, `${segno}${dec(Math.abs(v))}% sulla settimana prima`, v > 0 ? 'su' : v < 0 ? 'giu' : '')
+}
+function tabella(titolo, colonne, righe, vuota) {
+  const testa = el('tr', {}, ...colonne.map(([t, , c]) => el('th', { class: c ?? '', scope: 'col' }, t)))
+  const corpo = righe.length
+    ? righe.map((r) => el('tr', {}, ...colonne.map(([, f, c]) => el('td', { class: c ?? '' }, f(r)))))
+    : [el('tr', {}, el('td', { colspan: colonne.length }, vuota))]
+  return el('div', { class: 'scheda' }, el('h3', {}, titolo),
+    el('div', { class: 'scorri' }, el('table', {}, el('thead', {}, testa), el('tbody', {}, ...corpo))))
+}
+
+function barre(titolo, righe, { etichetta, valore, sopra, dettaglio, evidenzia }) {
+  const L = 460, A = 220, basso = 26, alto = 24
+  const max = Math.max(...righe.map((r) => valore(r) ?? 0), 1), passo = L / righe.length
+  const g = svg('svg', { viewBox: `0 0 ${L} ${A}`, role: 'img', 'aria-label': titolo + ': ' + righe.map(dettaglio).join('; ') })
+  righe.forEach((r, i) => {
+    const v = valore(r), h = v ? Math.max(2, (v / max) * (A - basso - alto)) : 0, x = i * passo, y = A - basso - h
+    const gruppo = svg('g')
+    gruppo.append(svg('title', {}, dettaglio(r)), svg('rect', { x, y: 0, width: passo, height: A, fill: 'transparent' }),
+      svg('rect', { x: x + passo * .16, y, width: passo * .68, height: h, rx: 3, fill: evidenzia(r) ? 'var(--gold)' : 'var(--spento)' }),
+      svg('text', { x: x + passo / 2, y: y - 7, 'text-anchor': 'middle', class: 'forte' }, v == null ? 'n.d.' : sopra(r)),
+      svg('text', { x: x + passo / 2, y: A - 6, 'text-anchor': 'middle' }, etichetta(r)))
+    g.append(gruppo)
+  })
+  g.append(svg('line', { x1: 0, x2: L, y1: A - basso, y2: A - basso, stroke: 'var(--border)' }))
+  return el('div', { class: 'scheda grafico' }, el('h3', {}, titolo), g)
+}
+
+function linea(giorni, lunedi) {
+  const L = 960, A = 250, sx = 40, dx = 12, alto = 12, basso = 28
+  const max = Math.ceil(Math.max(...giorni.map((g) => g.clic), 1) / 50) * 50
+  const t = (g) => Date.parse(g), t0 = t(giorni[0].giorno), t1 = Math.max(t(giorni.at(-1).giorno), t0 + 864e5)
+  const x = (g) => sx + ((t(g) - t0) / (t1 - t0)) * (L - sx - dx), y = (v) => A - basso - (v / max) * (A - alto - basso)
+  const g = svg('svg', { viewBox: `0 0 ${L} ${A}`, role: 'img', 'aria-label': 'Clic al giorno da Google: ' + giorni.map((r) => `${breve(r.giorno)} ${intero(r.clic)}`).join(', ') })
+  const fine = Math.min(t(piu(lunedi, 6)), t1)
+  if (fine >= t(lunedi)) g.append(svg('rect', { x: x(lunedi) - 5, y: alto, width: x(new Date(fine).toISOString().slice(0, 10)) - x(lunedi) + 10, height: A - alto - basso, fill: 'var(--gold)', opacity: .14 }))
+  for (const v of [0, max / 2, max]) g.append(svg('line', { x1: sx, x2: L - dx, y1: y(v), y2: y(v), stroke: 'var(--border)' }), svg('text', { x: sx - 8, y: y(v) + 4, 'text-anchor': 'end' }, intero(v)))
+  giorni.forEach((r, i) => { if (i % 7 === 0) g.append(svg('text', { x: x(r.giorno), y: A - 7, 'text-anchor': i ? 'middle' : 'start' }, breve(r.giorno))) })
+  g.append(svg('polyline', { points: giorni.map((r) => `${x(r.giorno)},${y(r.clic)}`).join(' '), fill: 'none', stroke: 'var(--gold)', 'stroke-width': 2, 'stroke-linejoin': 'round' }))
+  for (const r of giorni) {
+    const p = svg('circle', { cx: x(r.giorno), cy: y(r.clic), r: 9, fill: 'transparent' })
+    p.append(svg('title', {}, `${breve(r.giorno)}: ${intero(r.clic)} clic, ${intero(r.visualizzazioni)} visualizzazioni`))
+    g.append(svg('circle', { cx: x(r.giorno), cy: y(r.clic), r: 2.5, fill: 'var(--gold)' }), p)
+  }
+  return el('div', { class: 'scheda grafico', style: 'margin-top:14px' }, el('h3', {}, 'Clic al giorno, ultime sei settimane'), el('div', { class: 'scorri largo' }, g), el('p', { class: 'nota' }, 'La fascia chiara è la settimana scelta.'))
+}
+
+function nonPronto(d, fonte) {
+  if (d.stato === 'da-configurare') return avviso(`${fonte} non è ancora collegato a questa pagina.`)
+  if (d.stato === 'errore') return avviso(`I dati di ${fonte} non sono disponibili in questo momento. ${d.messaggio}`)
+}
+
+function mostraVendite(r) {
+  const v = r.vendite, no = nonPronto(v, 'Shopify')
+  if (no) return $('vendite').replaceChildren(no)
+  const senza = r.inCorso ? 'settimana ancora in corso' : 'confronto non disponibile'
+  $('vendite').replaceChildren(...[
+    v.storicoLimitato ? avviso('Per le settimane più lontane Shopify non fornisce gli ordini a questa pagina: sono indicate con "n.d.".') : null,
+    el('div', { class: 'griglia' },
+      schedaVar('Incasso online', v.incasso, euro, v.variazioni.incasso, senza),
+      schedaVar('Ordini', v.ordini, intero, v.variazioni.ordini, senza),
+      schedaVar('Spesa media per ordine', v.spesaMedia, euro, v.variazioni.spesaMedia, senza)),
+    el('div', { class: 'due' },
+      barre('Incasso per giorno', v.giorni, { etichetta: (g) => conGiorno(g.giorno), valore: (g) => g.incasso, sopra: (g) => g.incasso ? euro0(g.incasso) : '', dettaglio: (g) => g.incasso == null ? `${conGiorno(g.giorno)}: non disponibile` : `${conGiorno(g.giorno)}: ${euro(g.incasso)}, ordini ${g.ordini}`, evidenzia: () => true }),
+      barre('Incasso delle ultime sei settimane', v.settimane, { etichetta: (s) => s.settimana, valore: (s) => s.incasso, sopra: (s) => euro0(s.incasso), dettaglio: (s) => s.incasso == null ? `${s.settimana}: non disponibile` : `${s.settimana}: ${euro(s.incasso)}, ordini ${s.ordini}`, evidenzia: (s) => s.lunedi === r.lunedi })),
+    el('div', { class: 'due' },
+      tabella('Ordini della settimana', [['Ordine', (o) => o.ordine], ['Giorno', (o) => conGiorno(o.giorno)], ['Importo', (o) => euro(o.importo), 'n'], ['Stato', (o) => STATI[o.stato] ?? o.stato]], v.elenco, 'Nessun ordine in questa settimana.'),
+      tabella(`Brand più venduti dal ${breve(v.brandDal)} al ${breve(piu(r.lunedi, 6))}`, [['Brand', (b) => b.brand], ['Articoli', (b) => intero(b.pezzi), 'n'], ['Incasso', (b) => euro(b.incasso), 'n'], ['Ordini', (b) => intero(b.ordini), 'n']], v.brand, 'Nessun ordine pagato nel periodo.')),
+  ].filter(Boolean))
+}
+
+function mostraGoogle(r) {
+  const g = r.google, no = nonPronto(g, 'Google Search Console')
+  if (no) return $('google').replaceChildren(no)
+  const senza = g.giorniDisponibili < 7 ? `giorni già pubblicati da Google: ${g.giorniDisponibili} su 7` : 'confronto non disponibile'
+  const dp = g.posizione != null && g.posizionePrima != null ? g.posizione - g.posizionePrima : null
+  $('google').replaceChildren(...[
+    el('div', { class: 'griglia' },
+      schedaVar('Clic da Google', g.clic, intero, g.variazioni.clic, senza),
+      schedaVar('Visualizzazioni', g.visualizzazioni, intero, g.variazioni.visualizzazioni, senza),
+      scheda('Tasso di clic', g.ctr, (v) => dec(v) + '%', 'clic ogni 100 visualizzazioni'),
+      scheda('Posizione media', g.posizione, dec, dp == null ? senza : `era ${dec(g.posizionePrima)} la settimana prima`, dp == null || Math.abs(dp) < .05 ? '' : dp < 0 ? 'su' : 'giu')),
+    g.giorni.length ? linea(g.giorni, r.lunedi) : null,
+    el('div', { class: 'due' },
+      tabella('Pagine più aperte da Google', [['Pagina', (p) => percorso(p.chiave), 'lungo'], ['Clic', (p) => intero(p.clic), 'n'], ['Visualizz.', (p) => intero(p.visualizzazioni), 'n'], ['Posizione', (p) => dec(p.posizione), 'n']], g.pagine, 'Google non ha ancora pubblicato i dati di questa settimana.'),
+      tabella('Ricerche da far rendere di più', [['Ricerca', (q) => q.chiave, 'lungo'], ['Visualizz.', (q) => intero(q.visualizzazioni), 'n'], ['Clic', (q) => intero(q.clic), 'n'], ['Posizione', (q) => dec(q.posizione), 'n']], g.opportunita, 'Nessuna ricerca con molte visualizzazioni e pochi clic.')),
+  ].filter(Boolean))
+}
+function percorso(u) { try { return decodeURIComponent(new URL(u).pathname) } catch { return u } }
+
+let richiesta = 0
+async function carica(settimana) {
+  const mia = ++richiesta
+  $('contenuto').setAttribute('aria-busy', 'true')
+  try {
+    const risposta = await fetch('/api/dati' + (settimana ? '?settimana=' + encodeURIComponent(settimana) : ''))
+    if (!risposta.ok) throw new Error('codice ' + risposta.status)
+    const r = await risposta.json()
+    if (mia !== richiesta) return
+    $('settimana').replaceChildren(...r.settimane.map((l, i) => el('option', { value: l }, `${breve(l)} – ${breve(piu(l, 6))}${i ? '' : ' (in corso)'}`)))
+    $('settimana').value = r.lunedi
+    $('settimana').disabled = false
+    $('aggiornato').textContent = 'Dati letti il ' + new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', dateStyle: 'long', timeStyle: 'short' }).format(new Date(r.aggiornato))
+    mostraVendite(r)
+    mostraGoogle(r)
+  } catch (e) {
+    if (mia !== richiesta) return
+    console.error(e)
+    $('aggiornato').textContent = 'Non è stato possibile caricare i dati. Ricarica la pagina tra qualche minuto.'
+    $('vendite').replaceChildren()
+    $('google').replaceChildren()
+  } finally {
+    if (mia === richiesta) $('contenuto').setAttribute('aria-busy', 'false')
+  }
+}
+$('settimana').addEventListener('change', (e) => carica(e.target.value))
+carica()
+</script>
+</body>
+</html>
